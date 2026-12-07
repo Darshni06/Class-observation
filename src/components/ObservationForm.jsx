@@ -1,4 +1,4 @@
-import { isCounts, countKey, timeKey, setNumbers, embeddedCounts } from '../data/observationParams'
+import { CURRENT_VERSION, isCounts, countKey, timeKey, setNumbers, embeddedCounts } from '../data/observationParams'
 
 // Parses "3 – X / 2 – Y / 1 – Z" into [{num, text}, ...]
 function parsedScale(scale) {
@@ -82,7 +82,7 @@ export default function ObservationCategories({
 
   return (
     <>
-      {template.version !== 'v3' && (
+      {template.version !== CURRENT_VERSION && (
         <div className="obs-legacy-note">
           This observation was recorded with an earlier version of the form, so it is shown and edited in that same format. Its marks are not affected by the newer form.
         </div>
@@ -126,6 +126,16 @@ export default function ObservationCategories({
                           <option value="1">1</option>
                         </select>
                         <ScaleCriteria scale={p.scale} />
+                        {p.countLabel && (
+                          <div className="obs-param-count">
+                            <label htmlFor={`pc-${p.id}`}>{p.countLabel}</label>
+                            <input
+                              id={`pc-${p.id}`} type="text" inputMode="numeric" placeholder="No. of children"
+                              value={counts?.[`pc_${p.id}`] ?? ''}
+                              onChange={(e) => setCounts(prev => ({ ...prev, [`pc_${p.id}`]: e.target.value }))}
+                            />
+                          </div>
+                        )}
                       </>
                     ) : (
                       <ScaleCriteria scale={null} />

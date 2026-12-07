@@ -66,7 +66,9 @@ function buildSheetAOA(obs) {
         p.scale || '',
         p.scorable !== false ? (entry?.level ?? '') : '(narrative only)',
         '',
-        perCategory ? '' : (entry?.remark || ''),
+        perCategory
+          ? (p.countLabel && obs.engagementCounts?.[`pc_${p.id}`] ? `${p.countLabel}: ${obs.engagementCounts[`pc_${p.id}`]}` : '')
+          : (entry?.remark || ''),
       ])
       firstParam = false
     })

@@ -107,14 +107,73 @@ const V3_CATEGORIES = [
   },
 ]
 
+// ── v4 = v3 + wording / structure refinements (v3 stays frozen above) ────────
+const clone = (x) => JSON.parse(JSON.stringify(x))
+const V4_CATEGORIES = (() => {
+  const cats = clone(V3_CATEGORIES)
+  const cat = (id) => cats.find(c => c.id === id)
+  const param = (cid, pid) => cat(cid).params.find(p => p.id === pid)
+
+  // Classroom: "Academic" removed from the heading
+  cat('classroom').label = 'Classroom Management & Teamwork / Behaviour Norms'
+  param('classroom', 'cls_snack').description =
+    'Snack corner norms followed — towel, spoon, limited children at a time, healthy food, cleaning spills, and returning the utensils.'
+  param('classroom', 'cls_care').description =
+    'Children clean spills (using a dustpan and brush appropriately, not their fingers, to pick up spilled material), rearrange the material, roll mats, and maintain the environment.'
+
+  // Child-centred
+  param('childCentered', 'cc_challenge').description =
+    'Children are working at their individual developmental level; work is age-appropriate and provides an appropriate level of challenge for the child.'
+  param('childCentered', 'cc_challenge').scale =
+    '3 – Well-matched challenge: about 90% or more of the observed children are working at an appropriate level / 2 – Mostly appropriate: about 70–89% of the observed children are working at an appropriate level; a few need the work adjusted / 1 – Fewer than 70% of the observed children are appropriately challenged; activities are too easy or too difficult'
+  param('childCentered', 'cc_challenge').countLabel = 'Number of children appropriately challenged'
+  param('childCentered', 'cc_obs_planning').description =
+    'Adult observations are reflected in presentations, follow-up activities, and individualized planning.'
+  param('childCentered', 'cc_obs_planning').countLabel = 'Number of children whose work reflects observation-based planning'
+
+  // Engagement block: separate "working independently" option next to concentration
+  const eng = cat('engagement')
+  const at = eng.fields.findIndex(f => f.id === 'focused') + 1
+  eng.fields.splice(at, 0, { id: 'working_independently', label: 'Children working independently' })
+
+  // Collaboration wording
+  param('communication', 'comm_children') // (unchanged, presence check)
+  const collab = param('montessori', 'mp_collaboration')
+  collab.description = collab.description.replace(/lesson presentations/gi, 'presentations')
+
+  // Montessori: Intervention and Approach are two separate parameters again
+  const mp = cat('montessori')
+  const i = mp.params.findIndex(p => p.id === 'mp_intervention_approach')
+  mp.params.splice(i, 1,
+    {
+      id: 'mp_intervention',
+      name: 'Intervention with Children',
+      description: 'Adult intervenes only when required, such as for safety, misuse of materials or disturbance, while allowing children sufficient time and freedom to work independently.',
+      scale: "3 – Intervenes appropriately and at the right time, without interrupting the child's independent work. / 2 – Occasionally intervenes unnecessarily or delays intervention when required. / 1 – Frequently intervenes unnecessarily or does not intervene when required; needs improvement in identifying appropriate intervention.",
+      scorable: true,
+    },
+    {
+      id: 'mp_approach',
+      name: 'Approach to Children',
+      description: 'Adult interacts with children respectfully and patiently, uses appropriate Montessori language and guidance, encourages independence and maintains positive relationships.',
+      scale: "3 – Consistently respectful, patient and encouraging; uses positive language and supports children's independence. / 2 – Approach is generally appropriate but occasionally lacks patience, consistency or encouraging language. / 1 – Approach frequently lacks patience or respect; needs improvement in communication and positive interactions with children.",
+      scorable: true,
+    },
+  )
+  param('montessori', 'mp_presentations').name = 'Presentation'
+  param('montessori', 'mp_followup').name = 'Exercise and Exploration'
+  return cats
+})()
+
 // ── Template registry ─────────────────────────────────────────────────────
 export const TEMPLATES = {
   v0: { version: 'v0', totalMarks: null, remarkMode: 'param',    categories: V0_CATEGORIES },
   v1: { version: 'v1', totalMarks: 60,   remarkMode: 'param',    categories: V1_CATEGORIES },
   v2: { version: 'v2', totalMarks: 60,   remarkMode: 'param',    categories: V2_CATEGORIES },
   v3: { version: 'v3', totalMarks: 60,   remarkMode: 'category', categories: V3_CATEGORIES },
+  v4: { version: 'v4', totalMarks: 60,   remarkMode: 'category', categories: V4_CATEGORIES },
 }
-export const CURRENT_VERSION  = 'v3'
+export const CURRENT_VERSION  = 'v4'
 export const CURRENT_TEMPLATE = TEMPLATES[CURRENT_VERSION]
 export const TOTAL_MARKS = 60
 export const OBSERVATION_CATEGORIES = CURRENT_TEMPLATE.categories
@@ -238,11 +297,11 @@ export const isFullyScored = (scores, template = CURRENT_TEMPLATE) =>
 const ORDER = []
 const LABELS = {}
 const LATEST_MAX = {}
-;[V0_CATEGORIES, V1_CATEGORIES, V2_CATEGORIES, V3_CATEGORIES].forEach(cats => {
+;[V0_CATEGORIES, V1_CATEGORIES, V2_CATEGORIES, V3_CATEGORIES, V4_CATEGORIES].forEach(cats => {
   cats.forEach(c => { if (!ORDER.includes(c.id)) ORDER.push(c.id); LABELS[c.id] = c.label; LATEST_MAX[c.id] = c.maxMarks || null })
 })
 // v3 order wins for the shared ids
-const V3_IDS = V3_CATEGORIES.map(c => c.id)
+const V3_IDS = V4_CATEGORIES.map(c => c.id)
 const GLOBAL_ORDER = [...V3_IDS, ...ORDER.filter(id => !V3_IDS.includes(id))]
 export const categoryLabelFor = (id, labels) => labels?.[id] || LABELS[id] || id
 

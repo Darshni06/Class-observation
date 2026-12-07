@@ -3,12 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import {
-  getClasses, addObservation, updateObservation, getObservation,
+  getClasses, addObservation, updateObservation, getObservation, getAllTeachers,
 } from '../../firebase/services'
 import {
   TOTAL_MARKS, CURRENT_VERSION, getTemplate, buildBlankScores, buildBlankCategoryRemarks,
   buildBlankCounts, normalizeScores, detectTemplateVersion,
 } from '../../data/observationParams'
+import { computeAverages } from '../../data/observationParams'
+import { notifyTeachersOfPublishedObservation } from '../../utils/notify'
 import ObservationCategories from '../../components/ObservationForm'
 import { PageSpinner, Pill } from '../../components/UI'
 import { todayISO, nowTime24 } from '../../utils/helpers'
@@ -26,6 +28,7 @@ export default function NewObservationPage() {
 
   const [classId, setClassId]           = useState('')
   const [observerName, setObserverName] = useState('')
+  const [prevStatus, setPrevStatus] = useState(null)
   const [date, setDate]                 = useState(todayISO())
   const [time, setTime]                 = useState(nowTime24())
   const [durationMins, setDurationMins] = useState('')
@@ -47,6 +50,7 @@ export default function NewObservationPage() {
         if (obs) {
           setClassId(obs.classId || '')
           setObserverName(obs.observerName || '')
+          setPrevStatus(obs.status || null)
           setDate(obs.date || todayISO())
           setTime(obs.time || nowTime24())
           setDurationMins(obs.durationMins != null ? String(obs.durationMins) : '')
@@ -112,6 +116,19 @@ export default function NewObservationPage() {
       } else {
         await addObservation(payload, profile?.id, 'admin')
         toast.success(status === 'published' ? 'Observation published.' : 'Saved as draft.')
+      }
+      // E-mail every teacher of the class the first time it is published.
+      if (status === 'published' && prevStatus !== 'published') {
+        try {
+          const all = await getAllTeachers(profile?.departmentId)
+          const teachers = all.filter(t => (selectedClass?.teacherIds || []).includes(t.id))
+          const { totalMarks } = computeAverages(scores, template)
+          const r = await notifyTeachersOfPublishedObservation({
+            teachers, observation: { ...payload, totalMarks },
+          })
+          if (r.sent) toast.success(`Notification e-mailed to ${r.sent} teacher(s).`)
+          if (r.failed) toast.error(`${r.failed} notification e-mail(s) could not be sent.`)
+        } catch { /* never block publishing */ }
       }
       navigate('/admin/observations')
     } catch (e) {

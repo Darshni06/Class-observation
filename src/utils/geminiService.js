@@ -33,7 +33,8 @@ function describeObservation(obs) {
         const levelTxt = p.scorable !== false && entry.level != null
           ? `Level ${entry.level}/3`
           : p.scorable === false ? '(narrative only)' : 'Not scored'
-        const remarkTxt = entry.remark ? ` — Remark: ${entry.remark}` : ''
+        const cnt = p.countLabel && obs.engagementCounts?.[`pc_${p.id}`] ? ` — ${p.countLabel}: ${obs.engagementCounts[`pc_${p.id}`]}` : ''
+        const remarkTxt = cnt + (entry.remark ? ` — Remark: ${entry.remark}` : '')
         return `  - ${p.name}: ${levelTxt}${remarkTxt}`
       })
       .filter(Boolean)

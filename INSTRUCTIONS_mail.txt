@@ -1,0 +1,19 @@
+v4 UPDATE
+1. Copy the files over your project (same paths). New file: src/utils/notify.js. Append the 3 EMAILJS lines from .env.example to your own .env.
+2. EMAIL SETUP (free, ~5 min) at https://www.emailjs.com
+   a. Email Services -> Add service (Gmail) -> note the Service ID.
+   b. Email Templates -> Create. "To email" field = {{to_email}}. Subject e.g.:
+        Class observation published – {{class_name}}
+      Body e.g.:
+        Dear {{to_name}}, the observation of {{class_name}} dated {{observation_date}}
+        by {{observer_name}} has been published. Total marks: {{total_marks}}.
+        View it here: {{portal_link}}
+      Note the Template ID.
+   c. Account -> API keys -> Public Key.
+   d. Put the 3 values in .env locally AND in Vercel -> Settings -> Environment Variables
+      (VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, VITE_EMAILJS_PUBLIC_KEY), then Redeploy.
+3. git add . ; git commit -m "Template v4 + email notification" ; git push
+Emails go to every teacher assigned to the class, the first time an admin publishes an observation
+(not on drafts, not on edits of an already-published one). If email is not configured, publishing still works.
+Old observations (v0-v3) keep their own template; only NEW observations use v4.
+

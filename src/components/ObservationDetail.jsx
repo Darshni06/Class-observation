@@ -65,6 +65,9 @@ export default function ObservationDetail({ obs }) {
                 <LevelBadge level={entry.level} />
                 <div style={{ flex: 1 }}>
                   <div className="feedback-param">{p.name}</div>
+                  {p.countLabel && obs.engagementCounts?.[`pc_${p.id}`] && (
+                    <div className="feedback-remark">{p.countLabel}: {obs.engagementCounts[`pc_${p.id}`]}</div>
+                  )}
                   {entry.remark && <div className="feedback-remark">{entry.remark}</div>}
                 </div>
               </div>

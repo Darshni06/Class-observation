@@ -783,3 +783,7 @@ tbody tr:nth-child(even):hover td { background: #F5F3EF; }
 .obs-counts-timechip { font-size: 12px; font-weight: 700; color: var(--green-800); margin: 8px 0 6px; }
 
 .obs-counts-block { margin-top: 18px; padding-top: 6px; border-top: 1px dashed var(--border-md); }
+
+.obs-param-count { margin-top: 8px; }
+.obs-param-count label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--gray-500); margin-bottom: 3px; }
+.obs-param-count input { width: 100%; }
